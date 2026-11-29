@@ -50,7 +50,7 @@ JsonMap literalWireSchema(AckSchema<Object, Object> codec) {
   final references = codec.constraints.whereType<WireSchemaReference>();
   if (references.isNotEmpty) return wireSchemaReference(references.single.name);
 
-  return codec.toJsonSchema();
+  return codec.toJsonSchemaDraft7();
 }
 
 JsonMap _definitionSchema(JsonMap schema) {

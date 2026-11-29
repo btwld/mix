@@ -106,7 +106,7 @@ MixProtocolError _mapSingleSchemaError(
       error.name,
     ),
     SchemaValidationError() => MixProtocolErrorCode.validationFailed,
-    _ => MixProtocolErrorCode.validationFailed,
+    SchemaNestedError() => MixProtocolErrorCode.validationFailed,
   };
 
   return MixProtocolError(
