@@ -1,5 +1,5 @@
 import 'package:ack/ack.dart' hide JsonMap;
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:mix/mix.dart'
     show
         Breakpoint,
@@ -300,7 +300,7 @@ final class MixProtocol {
   /// Exports this composition's style shape as draft-07 JSON Schema metadata.
   JsonMap exportStyleJsonSchema() {
     final exported = hoistWireDefinitions(
-      _withVersionEnvelope(_rootSchema.toJsonSchema()),
+      _withVersionEnvelope(_rootSchema.toJsonSchemaDraft7()),
     );
 
     return {
@@ -1523,15 +1523,18 @@ JsonMap _themeJsonSchema() {
 JsonMap _themeMapJsonSchema(_ThemeTokenKind kind) {
   return {
     'type': 'object',
-    'propertyNames': tokenNameCodec().toJsonSchema(),
+    'propertyNames': tokenNameCodec().toJsonSchemaDraft7(),
     'additionalProperties': {
-      'anyOf': [kind.valueSchema.toJsonSchema(), _themeAliasJsonSchema(kind)],
+      'anyOf': [
+        kind.valueSchema.toJsonSchemaDraft7(),
+        _themeAliasJsonSchema(kind),
+      ],
     },
   };
 }
 
 JsonMap _themeAliasJsonSchema(_ThemeTokenKind kind) =>
-    tokenReferenceWireSchema(exactKind: kind.aliasKind).toJsonSchema();
+    tokenReferenceWireSchema(exactKind: kind.aliasKind).toJsonSchemaDraft7();
 
 _ThemeTokenKind? _themeKindForToken(MixToken token) {
   for (final kind in _themeTokenKinds) {
@@ -1655,9 +1658,8 @@ CodecSchema<JsonMap, BorderSide> _themeBorderSideCodec() {
 }
 
 CodecSchema<List<JsonMap>, List<Shadow>> _themeShadowListCodec() {
-  return Ack.list(
-    _themeShadowCodec(),
-  ).codec<List<Shadow>>(decode: (value) => value, encode: (value) => value);
+  return Ack.list(_themeShadowCodec())
+      .codec<List<Shadow>>(decode: (value) => value, encode: (value) => value);
 }
 
 CodecSchema<JsonMap, Shadow> _themeShadowCodec() {

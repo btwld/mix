@@ -118,13 +118,11 @@ CodecSchema<Object, Alignment> alignmentCodec() {
 }
 
 CodecSchema<JsonMap, Offset> offsetCodec() {
-  return Ack.object({
-    'x': numberAsDoubleCodec(),
-    'y': numberAsDoubleCodec(),
-  }).codec<Offset>(
-    decode: (data) => Offset(data['x']! as double, data['y']! as double),
-    encode: (value) => {'x': value.dx, 'y': value.dy},
-  );
+  return Ack.object({'x': numberAsDoubleCodec(), 'y': numberAsDoubleCodec()})
+      .codec<Offset>(
+        decode: (data) => Offset(data['x']! as double, data['y']! as double),
+        encode: (value) => {'x': value.dx, 'y': value.dy},
+      );
 }
 
 CodecSchema<JsonMap, Rect> rectCodec() {
@@ -395,9 +393,8 @@ CodecSchema<JsonMap, TextHeightBehaviorMix> textHeightBehaviorCodec() {
   return Ack.object({
     'applyHeightToFirstAscent': Ack.boolean().optional(),
     'applyHeightToLastDescent': Ack.boolean().optional(),
-    'leadingDistribution': enumNameCodec(
-      TextLeadingDistribution.values,
-    ).optional(),
+    'leadingDistribution': enumNameCodec(TextLeadingDistribution.values)
+        .optional(),
   }).codec<TextHeightBehaviorMix>(
     decode: (data) => TextHeightBehaviorMix(
       applyHeightToFirstAscent: data['applyHeightToFirstAscent'] as bool?,
@@ -787,15 +784,18 @@ JsonMap _propertyTermWireSchema<PropValue extends Object>(
         'anyOf': [
           literal,
           if (directives != null)
-            ..._inlineDirectiveSchemas(literal, directives.toJsonSchema()),
+            ..._inlineDirectiveSchemas(
+              literal,
+              directives.toJsonSchemaDraft7(),
+            ),
           Ack.object({
             mergeReferenceKey: _mergeSourcesSchema(item, hasDirectives: false),
-          }).toJsonSchema(),
+          }).toJsonSchemaDraft7(),
           if (directives != null)
             Ack.object({
               mergeReferenceKey: _mergeSourcesSchema(item, hasDirectives: true),
               applyDirectivesKey: directives,
-            }).toJsonSchema(),
+            }).toJsonSchemaDraft7(),
         ],
       },
     },
@@ -1197,7 +1197,7 @@ _DirectiveDefinition _integerDirective(
   Object Function(int value) create,
 ) => _DirectiveDefinition(op, {
   parameter: Ack.number().withConstraint(
-    WireSchemaConstraint<num>(() => Ack.integer().toJsonSchema()),
+    WireSchemaConstraint<num>(() => Ack.integer().toJsonSchemaDraft7()),
   ),
 }, (data) => create(_requiredIntParam(data, parameter, op)));
 
@@ -1486,29 +1486,28 @@ tokenReferenceCodec<TokenValue extends Object, Runtime extends Object>({
   required Runtime Function(MixToken<TokenValue> token) reference,
   bool allowDoubleKind = false,
 }) {
-  return tokenReferenceWireSchema(
-    allowDoubleKind: allowDoubleKind,
-  ).codec<Runtime>(
-    decode: (data) => reference(decodeToken(data)),
-    encode: (value) {
-      if (value is double) {
-        final token = tokenFromReferenceValue<TokenValue>(value);
-        if (token != null) {
+  return tokenReferenceWireSchema(allowDoubleKind: allowDoubleKind)
+      .codec<Runtime>(
+        decode: (data) => reference(decodeToken(data)),
+        encode: (value) {
+          if (value is double) {
+            final token = tokenFromReferenceValue<TokenValue>(value);
+            if (token != null) {
+              return encodeTokenReference(token, tokenReferenceKey);
+            }
+          }
+
+          final token = tokenFromReference<TokenValue>(value);
+          if (token == null) {
+            throw UnsupportedEncodeValueError(
+              value,
+              'Value is not a token reference.',
+            );
+          }
+
           return encodeTokenReference(token, tokenReferenceKey);
-        }
-      }
-
-      final token = tokenFromReference<TokenValue>(value);
-      if (token == null) {
-        throw UnsupportedEncodeValueError(
-          value,
-          'Value is not a token reference.',
-        );
-      }
-
-      return encodeTokenReference(token, tokenReferenceKey);
-    },
-  );
+        },
+      );
 }
 
 ObjectSchema tokenReferenceWireSchema({
@@ -1520,10 +1519,8 @@ ObjectSchema tokenReferenceWireSchema({
     if (exactKind != null)
       tokenKindKey: Ack.literal(exactKind).optional()
     else if (allowDoubleKind)
-      tokenKindKey: Ack.enumString([
-        tokenKindSpace,
-        tokenKindDouble,
-      ]).optional(),
+      tokenKindKey: Ack.enumString([tokenKindSpace, tokenKindDouble])
+          .optional(),
   });
 }
 
@@ -1543,7 +1540,7 @@ tokenizedCodec<TokenValue extends Object, Runtime extends Object>({
   return Ack.codec<Object, Object, Runtime>(
     input: Ack.any().withConstraint(
       WireSchemaConstraint<Object>(
-        () => Ack.anyOf([tokenCodec, literal]).toJsonSchema(),
+        () => Ack.anyOf([tokenCodec, literal]).toJsonSchemaDraft7(),
       ),
     ),
     decode: (value) {
@@ -1614,8 +1611,7 @@ AckSchema<String, String> _colorWireCodec() {
           constraintKey: 'mix_protocol_color_wire_range',
           description: 'Color wire values must use in-range CSS channels.',
           isValidValue: _isColorWireInRange,
-          message:
-              'RGB channels must be between 0 and 255; alpha must be between 0 and 1.',
+          message: 'RGB channels must be between 0 and 255; alpha must be between 0 and 1.',
         ),
       );
 }

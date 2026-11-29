@@ -78,9 +78,8 @@ void main() {
   }
 
   test('maps type_mismatch', () {
-    final result = ack.Ack.object({
-      'value': ack.Ack.string(),
-    }).safeParse('nope');
+    final result = ack.Ack.object({'value': ack.Ack.string()})
+        .safeParse('nope');
 
     expect(codeFor(result.getError()), MixProtocolErrorCode.typeMismatch);
   });
@@ -156,9 +155,8 @@ void main() {
   });
 
   test('maps unknown_field', () {
-    final result = ack.Ack.object({
-      'value': ack.Ack.string(),
-    }).safeParse({'value': 'x', 'extra': true});
+    final result = ack.Ack.object({'value': ack.Ack.string()})
+        .safeParse({'value': 'x', 'extra': true});
 
     expect(codeFor(result.getError()), MixProtocolErrorCode.unknownField);
   });
@@ -277,7 +275,7 @@ void main() {
   test('maps transform_failed', () {
     final result = ack.Ack.string()
         .codec<int>(
-          decode: (_) => throw StateError('bad transform'),
+          decode: (_) => throw const FormatException('bad transform'),
           encode: (value) => '$value',
         )
         .safeParse('x');
