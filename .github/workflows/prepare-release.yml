@@ -54,7 +54,7 @@ jobs:
         
     - name: Setup Melos
       run: |
-        dart pub global activate melos 6.3.3
+        dart pub global activate melos 8.11.0
         melos bs
 
     - name: Configure Git User

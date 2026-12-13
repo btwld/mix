@@ -48,7 +48,7 @@ jobs:
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
       - name: Setup Melos
         run: |
-          dart pub global activate melos 6.3.3
+          dart pub global activate melos 8.11.0
           melos bootstrap
       - name: Check formatting
         run: melos run format:check
@@ -71,7 +71,7 @@ jobs:
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
       - name: Setup Melos
         run: |
-          dart pub global activate melos 6.3.3
+          dart pub global activate melos 8.11.0
           melos bootstrap
       # DCM requires CI credentials; this job still runs all Dart analysis.
       - name: Generate code
@@ -99,7 +99,10 @@ jobs:
         with:
           flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
-      # Deliberately omit Melos: apps must also work with published Mix.
+      # Deliberately omit Melos and take the app out of the pub workspace: apps
+      # must also work with published Mix.
+      - name: Leave the pub workspace
+        run: sed -i '/^resolution: workspace$/d' pubspec.yaml
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
@@ -121,26 +124,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Use in-repo dependencies
-        run: |
-          cat > pubspec_overrides.yaml <<'YAML'
-          dependency_overrides:
-            mix:
-              path: ../mix
-            mix_annotations:
-              path: ../mix_annotations
-            mix_protocol:
-              path: ../mix_protocol
-          YAML
-          cat > example/pubspec_overrides.yaml <<'YAML'
-          dependency_overrides:
-            mix:
-              path: ../../mix
-            mix_annotations:
-              path: ../../mix_annotations
-            mix_protocol:
-              path: ../../mix_protocol
-          YAML
+      # The pub workspace resolves the in-repo dependencies.
       - name: Resolve dependencies
         run: flutter pub get
       # Infos are not fatal, matching `melos run analyze:dart`: deprecations
@@ -165,15 +149,7 @@ jobs:
         with:
           flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
-      - name: Use in-repo dependencies
-        run: |
-          cat > pubspec_overrides.yaml <<'YAML'
-          dependency_overrides:
-            mix:
-              path: ../mix
-            mix_annotations:
-              path: ../mix_annotations
-          YAML
+      # The pub workspace resolves the in-repo dependencies.
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze

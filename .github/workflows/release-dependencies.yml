@@ -42,6 +42,10 @@ jobs:
         with:
           flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
+      # Take the package out of the pub workspace so that it resolves its
+      # dependencies from pub.dev instead of the in-repo packages.
+      - name: Leave the pub workspace
+        run: sed -i '/^resolution: workspace$/d' pubspec.yaml
       # No Melos or path overrides: every version selected below is hosted.
       - name: Resolve hosted dependencies
         run: flutter pub get
@@ -79,6 +83,10 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      # Take the package out of the pub workspace so that it resolves its
+      # dependencies from pub.dev instead of the in-repo packages.
+      - name: Leave the pub workspace
+        run: sed -i '/^resolution: workspace$/d' pubspec.yaml example/pubspec.yaml
       - name: Resolve hosted dependencies
         run: flutter pub get
       - name: Resolve minimum allowed Mix and Protocol
@@ -118,6 +126,10 @@ jobs:
         with:
           flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
+      # Take the package out of the pub workspace so that it resolves its
+      # dependencies from pub.dev instead of the in-repo packages.
+      - name: Leave the pub workspace
+        run: sed -i '/^resolution: workspace$/d' pubspec.yaml example/pubspec.yaml
       - name: Resolve hosted dependencies
         run: flutter pub get
       - name: Resolve minimum allowed Mix and Mix Annotations

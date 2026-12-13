@@ -101,7 +101,7 @@ fi
 # ----------------------------
 # Melos bootstrap
 # ----------------------------
-if [ -f "melos.yaml" ]; then
+if grep -q "^melos:" pubspec.yaml 2>/dev/null; then
   log "Installing melos and bootstrapping..."
   fvm dart pub global activate melos >/dev/null
   fvm dart pub global run melos bootstrap
