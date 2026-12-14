@@ -1,5 +1,5 @@
 {
-  "flutter": "3.44.0",
+  "flutter": "3.50.3",
   "flavors": {
     "prod": "stable",
     "mincompat": "3.44.0"

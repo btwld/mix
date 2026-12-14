@@ -33,12 +33,6 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Install FVM
-      shell: bash
-      run: |
-        curl -fsSL https://fvm.app/install.sh | bash
-        fvm use mincompat --force
-        
     - uses: kuhnroyal/flutter-fvm-config-action@v2
       id: fvm-config-action
 
