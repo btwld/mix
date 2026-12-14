@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import '../../mix_protocol/tool/styler_surface.dart' as inventory;
 
@@ -47,7 +48,9 @@ void main() {
 }
 
 Directory _packageSourceRoot(String packageName) {
-  final configFile = File('.dart_tool/package_config.json');
+  // In the pub workspace the package config lives in the workspace root's
+  // .dart_tool, so use the one this script was resolved with.
+  final configFile = File.fromUri(Isolate.packageConfigSync!);
   final config =
       jsonDecode(configFile.readAsStringSync()) as Map<String, Object?>;
   final packages = config['packages']! as List<Object?>;
