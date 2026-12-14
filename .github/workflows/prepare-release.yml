@@ -52,10 +52,9 @@ jobs:
       run: |
         flutter --version
         
-    - name: Setup Melos
-      run: |
-        dart pub global activate melos 8.11.0
-        melos bs
+    - uses: bluefireteam/melos-action@v3
+      with:
+        melos-version: '8.11.0'
 
     - name: Configure Git User
       run: |
