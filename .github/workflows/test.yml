@@ -102,7 +102,8 @@ jobs:
       # Deliberately omit Melos and take the app out of the pub workspace: apps
       # must also work with published Mix.
       - name: Leave the pub workspace
-        run: sed -i '/^resolution: workspace$/d' pubspec.yaml
+        run: |
+          sed -i '/^resolution: workspace$/d' pubspec.yaml
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
