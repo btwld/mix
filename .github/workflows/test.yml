@@ -103,7 +103,9 @@ jobs:
         run: |
           sed -i '/^resolution: workspace$/d' pubspec.yaml
       - run: flutter pub get
-      - run: flutter analyze
+      # Infos are not fatal, matching `melos run analyze:dart`: Flutter 3.50
+      # deprecates package:flutter/material.dart, which the app still uses.
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build web
 
