@@ -177,11 +177,9 @@ void main() {
       try {
         await pumpSized(
           tester,
-          button(
-            'flex h-10 w-20 items-center justify-center',
-            [span('', 'Save')],
-            onPressed: () => presses++,
-          ),
+          button('flex h-10 w-20 items-center justify-center', [
+            span('', 'Save'),
+          ], onPressed: () => presses++),
         );
 
         final semantics = tester.getSemantics(find.byType(Pressable));
