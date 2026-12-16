@@ -47,8 +47,6 @@ jobs:
           flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
       - uses: bluefireteam/melos-action@v3
-        with:
-          melos-version: '8.11.0'
       - name: Check formatting
         run: melos run format:check
 
@@ -69,8 +67,6 @@ jobs:
           flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
       - uses: bluefireteam/melos-action@v3
-        with:
-          melos-version: '8.11.0'
       # DCM requires CI credentials; this job still runs all Dart analysis.
       - name: Generate code
         run: melos run gen:build
