@@ -760,7 +760,7 @@ const _flutterEnumFieldTypes = <String>{
 
 Directory _findRepositoryRoot(Directory start) {
   var current = start;
-  while (!File('${current.path}/melos.yaml').existsSync()) {
+  while (!_isWorkspaceRoot(current)) {
     final parent = current.parent;
     if (parent.path == current.path) {
       throw StateError('Could not find repository root from ${start.path}.');
@@ -877,4 +877,14 @@ void _writeEntries(StringBuffer buffer, List<SchemaInventoryEntry> entries) {
     };
     buffer.writeln('- `${entry.id}` — $suffix');
   }
+}
+
+bool _isWorkspaceRoot(Directory directory) {
+  final pubspec = File('${directory.path}/pubspec.yaml');
+
+  return pubspec.existsSync() &&
+      RegExp(
+        r'^workspace:',
+        multiLine: true,
+      ).hasMatch(pubspec.readAsStringSync());
 }

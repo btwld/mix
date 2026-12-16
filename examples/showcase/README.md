@@ -28,7 +28,7 @@ Each live preview and copied source use the same file. The 31 Snacks live
 as flat, standalone files under `lib/examples/snacks/`; their metadata is in
 `lib/snacks/catalog.dart`.
 
-The Remix CLI requires the repository's pinned Flutter 3.44.0 toolchain.
+The Remix CLI requires the repository's pinned Flutter 3.50.3 toolchain.
 From the repository root, run `fvm exec melos bootstrap` for the local Mix
 checkout. Then, from this directory:
 

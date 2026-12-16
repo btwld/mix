@@ -115,10 +115,17 @@ function relative(path) {
 
 function findRepoRoot(start) {
   let current = start;
-  while (!existsSync(join(current, 'melos.yaml'))) {
+  while (!isWorkspaceRoot(current)) {
     const parent = dirname(current);
-    if (parent === current) throw new Error('melos.yaml not found above ' + start);
+    if (parent === current) {
+      throw new Error('Pub workspace root not found above ' + start);
+    }
     current = parent;
   }
   return current;
+}
+
+function isWorkspaceRoot(dir) {
+  const pubspec = join(dir, 'pubspec.yaml');
+  return existsSync(pubspec) && /^workspace:/m.test(readFileSync(pubspec, 'utf8'));
 }

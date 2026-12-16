@@ -33,12 +33,6 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Install FVM
-      shell: bash
-      run: |
-        curl -fsSL https://fvm.app/install.sh | bash
-        fvm use mincompat --force
-        
     - uses: kuhnroyal/flutter-fvm-config-action@v2
       id: fvm-config-action
 
@@ -52,10 +46,7 @@ jobs:
       run: |
         flutter --version
         
-    - name: Setup Melos
-      run: |
-        dart pub global activate melos 6.3.3
-        melos bs
+    - uses: bluefireteam/melos-action@v3
 
     - name: Configure Git User
       run: |

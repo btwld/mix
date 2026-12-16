@@ -46,10 +46,7 @@ jobs:
         with:
           flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
-      - name: Setup Melos
-        run: |
-          dart pub global activate melos 6.3.3
-          melos bootstrap
+      - uses: bluefireteam/melos-action@v3
       - name: Check formatting
         run: melos run format:check
 
@@ -69,10 +66,7 @@ jobs:
         with:
           flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
-      - name: Setup Melos
-        run: |
-          dart pub global activate melos 6.3.3
-          melos bootstrap
+      - uses: bluefireteam/melos-action@v3
       # DCM requires CI credentials; this job still runs all Dart analysis.
       - name: Generate code
         run: melos run gen:build
@@ -99,9 +93,15 @@ jobs:
         with:
           flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
-      # Deliberately omit Melos: apps must also work with published Mix.
+      # Deliberately omit Melos and take the app out of the pub workspace: apps
+      # must also work with published Mix.
+      - name: Leave the pub workspace
+        run: |
+          sed -i '/^resolution: workspace$/d' pubspec.yaml
       - run: flutter pub get
-      - run: flutter analyze
+      # Infos are not fatal, matching `melos run analyze:dart`: Flutter 3.50
+      # deprecates package:flutter/material.dart, which the app still uses.
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build web
 
@@ -121,26 +121,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Use in-repo dependencies
-        run: |
-          cat > pubspec_overrides.yaml <<'YAML'
-          dependency_overrides:
-            mix:
-              path: ../mix
-            mix_annotations:
-              path: ../mix_annotations
-            mix_protocol:
-              path: ../mix_protocol
-          YAML
-          cat > example/pubspec_overrides.yaml <<'YAML'
-          dependency_overrides:
-            mix:
-              path: ../../mix
-            mix_annotations:
-              path: ../../mix_annotations
-            mix_protocol:
-              path: ../../mix_protocol
-          YAML
+      # The pub workspace resolves the in-repo dependencies.
       - name: Resolve dependencies
         run: flutter pub get
       # Infos are not fatal, matching `melos run analyze:dart`: deprecations
@@ -165,21 +146,74 @@ jobs:
         with:
           flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
           channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
-      - name: Use in-repo dependencies
-        run: |
-          cat > pubspec_overrides.yaml <<'YAML'
-          dependency_overrides:
-            mix:
-              path: ../mix
-            mix_annotations:
-              path: ../mix_annotations
-          YAML
+      # The pub workspace resolves the in-repo dependencies.
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Test
         run: flutter test
+  # The pub workspace needs the Flutter version pinned in .fvmrc, which is newer
+  # than the oldest Flutter the published packages support. Check each
+  # published package against that oldest version (the `mincompat` flavor) by
+  # resolving it on its own, outside of the workspace, with the in-repo
+  # packages it depends on linked through path overrides.
+  min-flutter:
+    name: Minimum Flutter / ${{ matrix.package }}
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - mix
+          - mix_annotations
+          - mix_chart
+          - mix_generator
+          - mix_lint
+          - mix_markdown
+          - mix_protocol
+          - mix_winds
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: kuhnroyal/flutter-fvm-config-action@v2
+        id: fvm-config-action
+        with:
+          flavor: mincompat
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
+          channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
+      - name: Leave the pub workspace
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          sed -i '/^resolution: workspace$/d' pubspec.yaml
+          echo 'dependency_overrides:' > pubspec_overrides.yaml
+          for dir in ../*/; do
+            name=$(basename "$dir")
+            if [ "$name" != "$PACKAGE" ] && grep -q "^  $name:" pubspec.yaml; then
+              printf '  %s:\n    path: ../%s\n' "$name" "$name" >> pubspec_overrides.yaml
+            fi
+          done
+          cat pubspec_overrides.yaml
+      # The example stays in the workspace, so it is not resolved here.
+      - name: Resolve dependencies
+        run: flutter pub get --no-example
+      - name: Analyze
+        run: dart analyze lib test
+      - name: Test
+        run: |
+          if grep -q 'sdk: flutter' pubspec.yaml; then
+            flutter test --no-pub
+          else
+            dart test
+          fi
+
   protocol-schema:
     name: Protocol Schema / Ajv check
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}

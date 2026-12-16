@@ -144,38 +144,36 @@ void main() {
       expect(_colorOf(tester), Colors.red);
     }, variant: desktop);
 
-    testWidgets(
-      'modifier keys and shortcuts do not count as keyboard input',
-      (tester) async {
-        final focusNode = await _pumpFocusable(tester);
-        focusNode.requestFocus();
-        await _pressOutside(tester);
+    testWidgets('modifier keys and shortcuts do not count as keyboard input', (
+      tester,
+    ) async {
+      final focusNode = await _pumpFocusable(tester);
+      focusNode.requestFocus();
+      await _pressOutside(tester);
 
-        for (final modifier in [
-          LogicalKeyboardKey.shiftLeft,
-          LogicalKeyboardKey.controlLeft,
-          LogicalKeyboardKey.metaLeft,
-          LogicalKeyboardKey.altLeft,
-        ]) {
-          await tester.sendKeyEvent(modifier);
-        }
-        await tester.sendKeyDownEvent(.metaLeft);
-        await tester.sendKeyEvent(.keyB);
-        await tester.sendKeyUpEvent(.metaLeft);
-        await tester.sendKeyDownEvent(.controlLeft);
-        await tester.sendKeyEvent(.keyB);
-        await tester.sendKeyUpEvent(.controlLeft);
-        await tester.pump();
-        expect(_colorOf(tester), Colors.blue);
+      for (final modifier in [
+        LogicalKeyboardKey.shiftLeft,
+        LogicalKeyboardKey.controlLeft,
+        LogicalKeyboardKey.metaLeft,
+        LogicalKeyboardKey.altLeft,
+      ]) {
+        await tester.sendKeyEvent(modifier);
+      }
+      await tester.sendKeyDownEvent(.metaLeft);
+      await tester.sendKeyEvent(.keyB);
+      await tester.sendKeyUpEvent(.metaLeft);
+      await tester.sendKeyDownEvent(.controlLeft);
+      await tester.sendKeyEvent(.keyB);
+      await tester.sendKeyUpEvent(.controlLeft);
+      await tester.pump();
+      expect(_colorOf(tester), Colors.blue);
 
-        await tester.sendKeyDownEvent(.shiftLeft);
-        await tester.sendKeyEvent(.tab);
-        await tester.sendKeyUpEvent(.shiftLeft);
-        await tester.pump();
-        expect(FocusVisibility.isVisible, isTrue);
-      },
-      variant: desktop,
-    );
+      await tester.sendKeyDownEvent(.shiftLeft);
+      await tester.sendKeyEvent(.tab);
+      await tester.sendKeyUpEvent(.shiftLeft);
+      await tester.pump();
+      expect(FocusVisibility.isVisible, isTrue);
+    }, variant: desktop);
 
     for (final platform in [TargetPlatform.macOS, TargetPlatform.windows]) {
       final countsAsKeyboard = platform == .macOS;
@@ -307,22 +305,20 @@ void main() {
       variant: desktop,
     );
 
-    testWidgets(
-      'alwaysTouch after keyboard input repaints on the next pump',
-      (tester) async {
-        final focusNode = await _pumpFocusable(tester);
-        focusNode.requestFocus();
-        await tester.sendKeyEvent(.arrowDown);
-        await tester.pumpAndSettle();
-        expect(_colorOf(tester), Colors.red);
+    testWidgets('alwaysTouch after keyboard input repaints on the next pump', (
+      tester,
+    ) async {
+      final focusNode = await _pumpFocusable(tester);
+      focusNode.requestFocus();
+      await tester.sendKeyEvent(.arrowDown);
+      await tester.pumpAndSettle();
+      expect(_colorOf(tester), Colors.red);
 
-        FocusManager.instance.highlightStrategy = .alwaysTouch;
-        await tester.pump();
-        expect(FocusVisibility.isVisible, isFalse);
-        expect(_colorOf(tester), Colors.blue);
-      },
-      variant: desktop,
-    );
+      FocusManager.instance.highlightStrategy = .alwaysTouch;
+      await tester.pump();
+      expect(FocusVisibility.isVisible, isFalse);
+      expect(_colorOf(tester), Colors.blue);
+    }, variant: desktop);
 
     testWidgets('lock keys and extra modifiers do not restore visibility', (
       tester,
@@ -363,27 +359,25 @@ void main() {
       expect(FocusVisibility.isVisible, isTrue);
     }, variant: desktop);
 
-    testWidgets(
-      'alwaysTraditional input does not rebuild scope dependents',
-      (tester) async {
-        _ScopeRebuildProbe.builds = 0;
-        await tester.pumpWidget(
-          MaterialApp(
-            home: FocusVisibilityScope(child: const _ScopeRebuildProbe()),
-          ),
-        );
-        FocusManager.instance.highlightStrategy = .alwaysTraditional;
-        await tester.pump();
-        final before = _ScopeRebuildProbe.builds;
+    testWidgets('alwaysTraditional input does not rebuild scope dependents', (
+      tester,
+    ) async {
+      _ScopeRebuildProbe.builds = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: FocusVisibilityScope(child: const _ScopeRebuildProbe()),
+        ),
+      );
+      FocusManager.instance.highlightStrategy = .alwaysTraditional;
+      await tester.pump();
+      final before = _ScopeRebuildProbe.builds;
 
-        await _pressOutside(tester);
-        await tester.sendKeyEvent(.arrowDown);
-        await tester.pump();
-        expect(FocusVisibility.isVisible, isTrue);
-        expect(_ScopeRebuildProbe.builds, before);
-      },
-      variant: desktop,
-    );
+      await _pressOutside(tester);
+      await tester.sendKeyEvent(.arrowDown);
+      await tester.pump();
+      expect(FocusVisibility.isVisible, isTrue);
+      expect(_ScopeRebuildProbe.builds, before);
+    }, variant: desktop);
 
     testWidgets(
       'requestFocus during the pointer down keeps the focus ring hidden',

@@ -356,7 +356,7 @@ SchemaObject<DirectStyler> directStylerSchema() {
 
 Directory _repositoryRoot() {
   var current = Directory.current;
-  while (!File('${current.path}/melos.yaml').existsSync()) {
+  while (!_isWorkspaceRoot(current)) {
     final parent = current.parent;
     if (parent.path == current.path) {
       throw StateError(
@@ -380,4 +380,14 @@ void _runGit(Directory root, List<String> args) {
   if (result.exitCode != 0) {
     throw StateError('git ${args.join(' ')} failed: ${result.stderr}');
   }
+}
+
+bool _isWorkspaceRoot(Directory directory) {
+  final pubspec = File('${directory.path}/pubspec.yaml');
+
+  return pubspec.existsSync() &&
+      RegExp(
+        r'^workspace:',
+        multiLine: true,
+      ).hasMatch(pubspec.readAsStringSync());
 }

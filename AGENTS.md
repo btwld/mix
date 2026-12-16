@@ -7,12 +7,12 @@ Spec → Widget. Read [Architecture](ARCHITECTURE.md) for boundaries and decisio
 ## Setup and packages
 
 If `flutter --version` fails, run `bash setup.sh` to install the toolchain and
-bootstrap. SDK requirements live in `packages/mix/pubspec.yaml` and `melos.yaml`;
+bootstrap. SDK requirements live in `packages/mix/pubspec.yaml` and the root `pubspec.yaml`;
 `.fvmrc` pins Flutter. Use the consuming project's resolved version downstream.
 
-This checkout uses **Melos package discovery and bootstrap**, not a Dart pub
-workspace. Root `dart pub get` does not resolve every package. Run
-`melos bootstrap`; use package-local `dart pub get` for isolated Dart work.
+This checkout is a **Dart pub workspace** managed by Melos. The root
+`pubspec.yaml` lists every package under `workspace:`, and a root
+`flutter pub get` or `melos bootstrap` resolves all of them together.
 `mix_lint` is an analyzer plugin with its own analyzer requirements; check its
 manifest before aligning versions with `mix_generator`.
 
@@ -24,7 +24,8 @@ manifest before aligning versions with `mix_generator`.
 
 ## Commands
 
-Run from the repository root; `melos.yaml` owns the script definitions.
+Run from the repository root; the `melos:` section of the root `pubspec.yaml`
+owns the script definitions.
 
 ```bash
 melos bootstrap

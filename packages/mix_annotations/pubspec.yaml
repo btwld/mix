@@ -5,6 +5,7 @@ repository: https://github.com/btwld/mix/tree/main/packages/mix_annotations
 
 environment:
   sdk: ">=3.12.0 <4.0.0"
+resolution: workspace
 
 dev_dependencies:
   dart_code_metrics_presets: ^2.24.0
